@@ -391,6 +391,229 @@ cursor:pointer;
 
 }
 
+.print-btn{
+
+display:none;
+
+width:100%;
+
+padding:15px;
+
+margin-top:20px;
+
+border:none;
+
+border-radius:12px;
+
+font-size:18px;
+
+background:#00bfff;
+
+color:white;
+
+cursor:pointer;
+
+}
+
+.print-btn:hover{
+
+box-shadow:
+0 0 20px #00ffff;
+
+}
+
+.print-header{
+
+display:none;
+
+}
+
+@media print{
+
+body{
+
+background:#ffffff !important;
+
+color:#111111 !important;
+
+min-height:auto;
+
+}
+
+body::before{
+
+display:none !important;
+
+}
+
+#homePage,
+.grid,
+.submit-btn,
+.print-btn,
+.back-btn{
+
+display:none !important;
+
+}
+
+#healthPage{
+
+display:block !important;
+
+}
+
+.form-card{
+
+width:100%;
+
+max-width:100%;
+
+margin:0;
+
+padding:10px 0;
+
+background:none !important;
+
+backdrop-filter:none !important;
+
+border-radius:0;
+
+color:#111111 !important;
+
+}
+
+.form-card h1{
+
+color:#0d1b4d;
+
+border-bottom:2px solid #0d1b4d;
+
+padding-bottom:10px;
+
+margin-bottom:15px;
+
+}
+
+.print-header{
+
+display:block !important;
+
+margin-bottom:20px;
+
+padding:15px;
+
+border:1px solid #cccccc;
+
+border-radius:8px;
+
+background:#f8fafc;
+
+color:#111111;
+
+}
+
+.print-header h2{
+
+margin-bottom:8px;
+
+color:#0d1b4d;
+
+font-size:18px;
+
+}
+
+.print-header p{
+
+margin:4px 0;
+
+font-size:14px;
+
+}
+
+.print-patient-grid{
+
+display:grid;
+
+grid-template-columns:1fr 1fr;
+
+gap:6px 16px;
+
+margin-top:10px;
+
+font-size:14px;
+
+}
+
+.result{
+
+background:#ffffff !important;
+
+border:1px solid #cccccc;
+
+color:#111111 !important;
+
+margin-top:15px;
+
+break-inside:avoid;
+
+page-break-inside:avoid;
+
+}
+
+.meter{
+
+background:#e5e7eb !important;
+
+border:1px solid #cccccc;
+
+-webkit-print-color-adjust:exact;
+
+print-color-adjust:exact;
+
+}
+
+.fill{
+
+background:limegreen !important;
+
+-webkit-print-color-adjust:exact;
+
+print-color-adjust:exact;
+
+}
+
+.algo-section{
+
+margin-top:20px;
+
+}
+
+.algo-section h2{
+
+color:#0d1b4d;
+
+margin-bottom:10px;
+
+}
+
+.algo-card{
+
+background:#ffffff !important;
+
+border:1px solid #cccccc;
+
+border-left:5px solid #0099cc !important;
+
+color:#111111 !important;
+
+break-inside:avoid;
+
+page-break-inside:avoid;
+
+}
+
+}
+
 </style>
 
 </head>
@@ -493,6 +716,8 @@ Submit
 
 </button>
 
+<div id="printHeader" class="print-header"></div>
+
 <div id="result" class="result"></div>
 
 <div id="algoSection" class="algo-section">
@@ -570,6 +795,15 @@ Most Influential Factors
 </div>
 
 </div>
+
+<button
+id="printBtn"
+class="print-btn"
+onclick="printHealthReport()">
+
+🖨️ Print Report
+
+</button>
 
 <button
 id="backBtn"
@@ -1033,12 +1267,83 @@ document.getElementById(
 "Most Influential Factors : Blood Sugar, BMI, Blood Pressure";
 
 
-/* SHOW BACK BUTTON */
+/* SHOW PRINT & BACK BUTTONS */
+
+document.getElementById(
+"printBtn"
+).style.display =
+"block";
 
 document.getElementById(
 "backBtn"
 ).style.display =
 "block";
+
+}
+
+
+/* ==========================
+   PRINT HEALTH REPORT
+========================== */
+
+function printHealthReport(){
+
+const header =
+document.getElementById(
+"printHeader"
+);
+
+header.innerHTML = "";
+
+const title =
+document.createElement("h2");
+title.textContent =
+"INTELLIGENCE IN HEALTH CARE — Patient Health Report";
+header.appendChild(title);
+
+const generatedAt =
+document.createElement("p");
+generatedAt.textContent =
+"Generated On: " + new Date().toLocaleString();
+header.appendChild(generatedAt);
+
+const patientGrid =
+document.createElement("div");
+patientGrid.className =
+"print-patient-grid";
+
+const fields = [
+["Patient Name", document.getElementById("name").value.trim() || "N/A"],
+["Gender", document.getElementById("gender").value || "N/A"],
+["Age", document.getElementById("age").value || "N/A"],
+["Height (cm)", document.getElementById("height").value || "N/A"],
+["Weight (kg)", document.getElementById("weight").value || "N/A"],
+["Blood Pressure", document.getElementById("bp").value || "N/A"],
+["Blood Sugar", document.getElementById("sugar").value || "N/A"],
+["Cholesterol", document.getElementById("cholesterol").value || "N/A"],
+["Heart Rate", document.getElementById("heartRate").value || "N/A"],
+["BMI", document.getElementById("bmi").value || "N/A"]
+];
+
+fields.forEach(([label, value]) => {
+
+const item =
+document.createElement("p");
+
+const strong =
+document.createElement("b");
+strong.textContent = label + ": ";
+
+item.appendChild(strong);
+item.appendChild(document.createTextNode(value));
+
+patientGrid.appendChild(item);
+
+});
+
+header.appendChild(patientGrid);
+
+window.print();
 
 }
 
